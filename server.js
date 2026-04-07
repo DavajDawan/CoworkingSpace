@@ -5,7 +5,6 @@ import cors from 'cors';
 import morgan from 'morgan';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
-import { createClient } from 'redis';
 import { userRouter } from './src/routes/userRoutes.js';
 import { roomRouter } from './src/routes/roomRoutes.js';
 import { bookingRouter } from './src/routes/bookingRoutes.js';
@@ -32,19 +31,13 @@ io.on('connection', (socket) => {
     socket.on('disconnect', () => console.log('Client disconnected:', socket.id));
 });
 
-// Redis klient
-const redisClient = createClient({ url: process.env.REDIS_URL || 'redis://localhost:6379' });
-redisClient.on('error', (err) => console.warn('Redis error (continuing without cache):', err.message));
-redisClient.connect().catch((err) => console.warn('Redis not available:', err.message));
-export { redisClient };
-
 (async () => {
     try {
         await mongoose.connect(process.env.MONGODB_URI);
-        const port = process.env.PORT || 8000;
+        const port = process.env.PORT || 3000;
         console.log('Connected to DB');
-        httpServer.listen(port, () => {
-            console.log(`Server running on http://localhost:${port}`);
+        httpServer.listen(port, '0.0.0.0', () => {
+            console.log(`Server running on http://0.0.0.0:${port}`);
         });
     } catch (err) {
         console.log('Failed to start server!', err);
